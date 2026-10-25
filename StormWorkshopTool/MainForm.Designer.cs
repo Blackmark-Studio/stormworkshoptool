@@ -85,6 +85,7 @@ namespace StormWorkshopTool
             this.MyItemsListView.HideSelection = false;
             this.MyItemsListView.Location = new System.Drawing.Point(12, 82);
             this.MyItemsListView.Name = "MyItemsListView";
+            this.MyItemsListView.ShowItemToolTips = true;
             this.MyItemsListView.Size = new System.Drawing.Size(776, 356);
             this.MyItemsListView.TabIndex = 6;
             this.MyItemsListView.UseCompatibleStateImageBehavior = false;

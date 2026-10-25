@@ -36,5 +36,6 @@ namespace StormWorkshopTool
         public UGCUpdateHandle_t UpdateHandle { get; set; }
         public ERemoteStoragePublishedFileVisibility Visibility { get; set; }
         public DirtyFlags Dirty { get; set; }
+        public ulong[] Stats { get; set; }
     }
 }

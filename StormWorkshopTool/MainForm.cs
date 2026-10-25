@@ -69,14 +69,43 @@ namespace StormWorkshopTool
             UGCImageList.Images.Clear();
             foreach (var item in Items)
             {
+                var viprefix = string.Empty;
+                switch (item.Visibility)
+                {
+                    case ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityFriendsOnly:
+                        viprefix = "\U0001F465 "; // friend emoji
+                        break;
+                    case ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPrivate:
+                        viprefix = "\U0001F512 "; // lock emoji
+                        break;
+                    case ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityUnlisted:
+                        viprefix = "\U0001F517 "; // chain link emoji
+                        break;
+                }
+                var tooltip = string.Empty;
+                if (item.Stats != null)
+                {
+                    int numstats = item.Stats.Length;
+                    for (int ei = 0; ei < numstats; ++ei)
+                    {
+                        ulong eisval = item.Stats[ei];
+                        string eisname = ((EItemStatistic)ei).ToString().Replace("k_EItemStatistic_", string.Empty);
+                        tooltip += eisname + ": " + eisval + "\n";
+                    }
+                    tooltip = tooltip.Trim();
+                }
                 var lvitem = new ListViewItem
                 {
                     Text =
-                    (string.IsNullOrWhiteSpace(item.Title)
+                    viprefix + (string.IsNullOrWhiteSpace(item.Title)
                         ? Localize.Tr("(Untitled)", "MainForm.MyItemsListView.Text.Untitled")
                         : item.Title)
                     //+ (item.)
                 };
+                if (!string.IsNullOrEmpty(tooltip))
+                {
+                    lvitem.ToolTipText = tooltip;
+                }
                 if (item.Preview != null)
                 {
                     try
@@ -236,6 +265,10 @@ namespace StormWorkshopTool
 
         private void OnUGCQueryCompleted(SteamUGCQueryCompleted_t param, bool bIOFailure)
         {
+            // see comment below...
+            CROnUGCQueryCompleted?.Dispose();
+            CROnUGCQueryCompleted = null;
+
             if (param.m_eResult != EResult.k_EResultOK)
             {
                 ShowError(Localize.Tr(
@@ -243,21 +276,23 @@ namespace StormWorkshopTool
                     "MainForm.OnUGCQueryCompletedFail",
                     param.m_eResult)
                 );
+                SteamUGC.ReleaseQueryUGCRequest(param.m_handle);
                 return;
             }
 
             if (param.m_unNumResultsReturned == 0)
             {
                 // we're done, there are no more items left.
+                SteamUGC.ReleaseQueryUGCRequest(param.m_handle);
                 return;
             }
 
-            for (var index = 0u; index < param.m_unNumResultsReturned; ++index)
+            for (uint index = 0; true; ++index)
             {
                 var details = new SteamUGCDetails_t();
                 if (!SteamUGC.GetQueryUGCResult(param.m_handle, index, out details))
                 {
-                    continue;
+                    break; // no more items available in this page
                 }
 
                 var item = new UGCItem();
@@ -276,6 +311,18 @@ namespace StormWorkshopTool
                 item.Description = details.m_rgchDescription;
                 item.Id = details.m_nPublishedFileId;
                 item.Visibility = details.m_eVisibility;
+                ulong[] stats = null;
+                for (int eis = 0; eis < 13; ++eis)
+                {
+                    ulong eisval = 0;
+                    if (SteamUGC.GetQueryUGCStatistic(param.m_handle, index, (EItemStatistic)eis, out eisval))
+                    {
+                        if (stats == null)
+                            stats = new ulong[13];
+                        stats[eis] = eisval;
+                    }
+                }
+                item.Stats = stats;
                 Items.Add(item);
             }
 
@@ -323,6 +370,14 @@ namespace StormWorkshopTool
                 );
                 return;
             }
+            // BUGBUG:
+            // This specific call result needs to be re-created
+            // because in C++ Steamworks SDK, callresults are first UNREGISTERED,
+            // and THEN the handler is called.
+            // Steamworks.NET got this backwards, first the handler is called,
+            // and THEN the callresult is unregistered.
+            // This breaks CallResults that re-execute themselves within the handler.
+            CROnUGCQueryCompleted = CallResult<SteamUGCQueryCompleted_t>.Create(OnUGCQueryCompleted);
             CROnUGCQueryCompleted.Set(call);
 
             UpdateProgressLabel();
@@ -390,6 +445,8 @@ namespace StormWorkshopTool
             MyItemsListView.Items.Clear();
             UGCImageList.Images.Clear();
             MyItemsListView.EndUpdate();
+            CROnUGCQueryCompleted?.Dispose();
+            CROnUGCQueryCompleted = CallResult<SteamUGCQueryCompleted_t>.Create(OnUGCQueryCompleted);
             CROnUGCQueryCompleted.Set(call);
             UpdateProgressLabel();
         }
@@ -465,7 +522,7 @@ namespace StormWorkshopTool
                 return;
             }
 
-            CROnUGCQueryCompleted = CallResult<SteamUGCQueryCompleted_t>.Create(OnUGCQueryCompleted);
+            // CROnUGCQueryCompleted = CallResult<SteamUGCQueryCompleted_t>.Create(OnUGCQueryCompleted);
             CROnWorkshopEULAStatus = CallResult<WorkshopEULAStatus_t>.Create(OnWorkshopEULAStatus);
             COnAvatarImageLoaded = Callback<AvatarImageLoaded_t>.Create(OnAvatarImageLoaded);
             PendingItemCR = CallResult<CreateItemResult_t>.Create(OnCreateItem);
@@ -594,7 +651,7 @@ namespace StormWorkshopTool
                 }
                 else
                 {
-                    if (PinnedCRs.Count == 0 && !CROnUGCQueryCompleted.IsActive())
+                    if (PinnedCRs.Count == 0 && CROnUGCQueryCompleted == null)
                     {
                         UpdatePending = false;
                         SyncItemsWithUI();
