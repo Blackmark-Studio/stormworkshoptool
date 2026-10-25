@@ -276,7 +276,7 @@ namespace StormWorkshopTool
             // 
             // EditDescriptionCheckBox
             // 
-            this.EditDescriptionCheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            this.EditDescriptionCheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.EditDescriptionCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.EditDescriptionCheckBox.Location = new System.Drawing.Point(559, 11);
@@ -290,7 +290,7 @@ namespace StormWorkshopTool
             // 
             // EditTitleCheckBox
             // 
-            this.EditTitleCheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            this.EditTitleCheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.EditTitleCheckBox.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.EditTitleCheckBox.Location = new System.Drawing.Point(121, 53);
