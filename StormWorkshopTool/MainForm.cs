@@ -33,6 +33,9 @@ namespace StormWorkshopTool
         private bool UILockState;
         private readonly ImageList UGCImageList = new ImageList();
 
+        private DateTimeOffset SearchTimeout;
+        private bool SearchQueued;
+
         public static void ProcessStart(string arg)
         {
             try
@@ -54,6 +57,7 @@ namespace StormWorkshopTool
             CreateNewItemButton.Enabled = !state;
             RefreshItemsButton.Enabled = !state;
             MyItemsListView.Enabled = !state;
+            SearchTextBox.Enabled = !state;
             UILockState = state;
             if (!UILockState) ProgressLabel.Text = "";
         }
@@ -67,8 +71,12 @@ namespace StormWorkshopTool
             MyItemsListView.LargeImageList = UGCImageList;
             MyItemsListView.SmallImageList = UGCImageList;
             UGCImageList.Images.Clear();
+            string searchText = SearchTextBox.Text.ToLowerInvariant();
+            bool doSearch = !string.IsNullOrWhiteSpace(searchText);
             foreach (var item in Items)
             {
+                if (doSearch && !item.Title.ToLowerInvariant().Contains(searchText))
+                    continue;
                 var viprefix = string.Empty;
                 switch (item.Visibility)
                 {
@@ -550,6 +558,7 @@ namespace StormWorkshopTool
 
             Text = Localize.Tr(Text, "MainForm.Text", AppID);
             GameWorkshopLinkLabel.Text = Localize.Tr(GameWorkshopLinkLabel.Text, "MainForm.GameWorkshopLinkLabel.Text");
+            SearchLabel.Text = Localize.Tr(SearchLabel.Text, "MainForm.SearchLabel.Text");
 
             SteamID = SteamUser.GetSteamID();
             if (!SteamID.IsValid())
@@ -664,6 +673,15 @@ namespace StormWorkshopTool
                 {
                     SetUILockState(false);
                 }
+                else
+                {
+                    // search item logic here...
+                    if (SearchQueued && DateTimeOffset.UtcNow > SearchTimeout)
+                    {
+                        SearchQueued = false;
+                        SyncItemsWithUI();
+                    }
+                }
             }
         }
 
@@ -674,7 +692,6 @@ namespace StormWorkshopTool
                 "MainForm.OnClosedDebug")
             );
             SteamTimer.Enabled = false; // just in case
-            SteamAPI.RunCallbacks(); // last chance!
             CROnUGCQueryCompleted?.Dispose();
             CROnWorkshopEULAStatus?.Dispose();
             COnAvatarImageLoaded?.Dispose();
@@ -902,6 +919,13 @@ namespace StormWorkshopTool
         private void AvatarPictureBox_Click(object sender, EventArgs e)
         {
             ProcessStart($"https://steamcommunity.com/profiles/{SteamID}");
+        }
+
+        private void SearchTextBox_TextChanged(object sender, EventArgs e)
+        {
+            // slight delay to prevent ui update spam when mashing keys
+            SearchTimeout = DateTimeOffset.UtcNow.AddMilliseconds(200);
+            SearchQueued = true;
         }
 
         private void RefreshItemsButton_Click(object sender, EventArgs e)

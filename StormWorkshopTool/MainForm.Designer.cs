@@ -40,6 +40,8 @@ namespace StormWorkshopTool
             this.ProgressLabel = new System.Windows.Forms.Label();
             this.RefreshItemsButton = new System.Windows.Forms.Button();
             this.ToolVersionLabel = new System.Windows.Forms.Label();
+            this.SearchTextBox = new System.Windows.Forms.TextBox();
+            this.SearchLabel = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.AvatarPictureBox)).BeginInit();
             this.SuspendLayout();
             // 
@@ -87,7 +89,7 @@ namespace StormWorkshopTool
             this.MyItemsListView.Name = "MyItemsListView";
             this.MyItemsListView.ShowItemToolTips = true;
             this.MyItemsListView.Size = new System.Drawing.Size(776, 356);
-            this.MyItemsListView.TabIndex = 6;
+            this.MyItemsListView.TabIndex = 4;
             this.MyItemsListView.UseCompatibleStateImageBehavior = false;
             this.MyItemsListView.ItemActivate += new System.EventHandler(this.MyItemsListView_ItemActivate);
             // 
@@ -97,7 +99,7 @@ namespace StormWorkshopTool
             this.CreateNewItemButton.Location = new System.Drawing.Point(765, 53);
             this.CreateNewItemButton.Name = "CreateNewItemButton";
             this.CreateNewItemButton.Size = new System.Drawing.Size(23, 23);
-            this.CreateNewItemButton.TabIndex = 5;
+            this.CreateNewItemButton.TabIndex = 8;
             this.CreateNewItemButton.Text = "+";
             this.CreateNewItemButton.UseVisualStyleBackColor = true;
             this.CreateNewItemButton.Click += new System.EventHandler(this.CreateNewItemButton_Click);
@@ -127,7 +129,7 @@ namespace StormWorkshopTool
             this.RefreshItemsButton.Location = new System.Drawing.Point(736, 53);
             this.RefreshItemsButton.Name = "RefreshItemsButton";
             this.RefreshItemsButton.Size = new System.Drawing.Size(23, 23);
-            this.RefreshItemsButton.TabIndex = 4;
+            this.RefreshItemsButton.TabIndex = 7;
             this.RefreshItemsButton.Text = "⟳";
             this.RefreshItemsButton.UseVisualStyleBackColor = true;
             this.RefreshItemsButton.Click += new System.EventHandler(this.RefreshItemsButton_Click);
@@ -138,15 +140,36 @@ namespace StormWorkshopTool
             this.ToolVersionLabel.Location = new System.Drawing.Point(588, 9);
             this.ToolVersionLabel.Name = "ToolVersionLabel";
             this.ToolVersionLabel.Size = new System.Drawing.Size(200, 13);
-            this.ToolVersionLabel.TabIndex = 7;
+            this.ToolVersionLabel.TabIndex = 9;
             this.ToolVersionLabel.Text = "Tool Version: {0}";
             this.ToolVersionLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // SearchTextBox
+            // 
+            this.SearchTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.SearchTextBox.Location = new System.Drawing.Point(524, 55);
+            this.SearchTextBox.Name = "SearchTextBox";
+            this.SearchTextBox.Size = new System.Drawing.Size(206, 20);
+            this.SearchTextBox.TabIndex = 6;
+            this.SearchTextBox.TextChanged += new System.EventHandler(this.SearchTextBox_TextChanged);
+            // 
+            // SearchLabel
+            // 
+            this.SearchLabel.AutoSize = true;
+            this.SearchLabel.Location = new System.Drawing.Point(521, 39);
+            this.SearchLabel.Name = "SearchLabel";
+            this.SearchLabel.Size = new System.Drawing.Size(44, 13);
+            this.SearchLabel.TabIndex = 5;
+            this.SearchLabel.Text = "Search:";
             // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.SearchLabel);
+            this.Controls.Add(this.SearchTextBox);
             this.Controls.Add(this.ToolVersionLabel);
             this.Controls.Add(this.RefreshItemsButton);
             this.Controls.Add(this.ProgressLabel);
@@ -181,6 +204,8 @@ namespace StormWorkshopTool
         private System.Windows.Forms.Label ProgressLabel;
         private System.Windows.Forms.Button RefreshItemsButton;
         private System.Windows.Forms.Label ToolVersionLabel;
+        private System.Windows.Forms.TextBox SearchTextBox;
+        private System.Windows.Forms.Label SearchLabel;
     }
 }
 
